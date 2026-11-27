@@ -1,10 +1,11 @@
-I’d picture a *10-year, multi-phase plan* with one big theme:
+# Post-quantum migration: early design notes
 
-> **BSV becomes “crypto-agile” at the script level, PQ-default at the wallet level, and eventually PQ-only for *new* value.**
+These are notes, not a specification. **Nothing here is implemented in this repository.** The opcodes shown do not exist
+on Bitcoin SV, so an output that uses them could be unspendable. A script that accepts either an ECDSA or a
+post-quantum signature is only as strong as the weaker of the two. Claims about outside work are cited below and have
+not been checked here.
 
-Here’s how I’d map it if we were running the BSV tech roadmap.
-
----
+A 10-year, multi-phase outline.
 
 ## 0. Ground rules & threat model (first 6–12 months)
 
@@ -227,13 +228,6 @@ Finally, if we were steering the roadmap, I’d make sure the *story* is as soli
 
   * Quantum is a systemic internet problem, not “just crypto.” ([CoinGeek][4])
   * BSV’s script-level flexibility and big-block capacity actually *help* with PQ migration (room for larger signatures, easier introduction of new schemes). ([CoinGeek][4])
-
----
-
-If you want, we can:
-
-* Pick **one specific track** (e.g., “design the actual ML-DSA script template set for BSV”) and flesh it out in code / pseudo-Script, or
-* Draft an internal **“BSV PQC Working Group charter + 12-month action plan”** you could literally drop into a tech team meeting.
 
 [1]: https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards?utm_source=chatgpt.com "NIST Releases First 3 Finalized Post-Quantum Encryption ..."
 [2]: https://kar.kent.ac.uk/110944/1/219Quantum_Advantage_On_Blockchain_Technologies.pdf?utm_source=chatgpt.com "QUANTUM ADVANTAGE ON BLOCKCHAIN TECHNOLOGIES"

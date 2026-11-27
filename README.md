@@ -1,91 +1,36 @@
-# PQ-BSV: Post-Quantum Cryptography for Bitcoin SV
+# PQ-BSV (retired)
 
-A toolkit for implementing post-quantum cryptographic primitives on Bitcoin SV, focusing on NIST-standardized algorithms (ML-DSA, SLH-DSA) and hybrid classical/PQ approaches.
+**The code that used to be here was not cryptography. Do not use it, from this repository's history or any copy.**
 
-## Overview
+It has been removed. This note says what was wrong, for anyone who has a copy.
 
-This project implements the groundwork for migrating BSV to post-quantum security, addressing the "harvest now, decrypt later" threat from quantum computers. It provides:
+## What was wrong (commit `d13d462` and earlier)
 
-- **PQ Key Generation**: ML-DSA (Dilithium) and SLH-DSA (SPHINCS+) key pair generation
-- **Hybrid Scripts**: ECDSA + PQ signature schemes in BSV Script
-- **Migration Tools**: Utilities for transitioning from classical to post-quantum security
-- **Standards Compliance**: Aligned with NIST FIPS 203-205 standards
+* `verifyECDSA` returned `true` for any input of 70 to 73 bytes.
+* `verifyMLDSA` and `verifySLHDSA` only compared part of the "signature" with a SHA-512 hash of the message and the
+  public key. Anyone could build an accepted signature without a private key.
+* `verifyHybrid` passed if either check passed, so junk was accepted.
+* Keys were random bytes or hashes, not ML-DSA, SLH-DSA or secp256k1 key pairs. Addresses were not valid
+  Base58Check.
+* The script templates used opcodes that Bitcoin SV does not define. Funds sent to outputs built from them could be
+  lost.
 
-## Installation
+If you used it:
 
-```bash
-npm install pq-bsv
-```
+* Treat every signature check it made as meaningless. Stop relying on past results and review any decision based on
+  them.
+* Do not send funds to any address or script it produced.
+* Do not install a package named `pq-bsv` because of the old instructions. No package of that name was on the npm
+  registry when this was written (2026-11-27), so one appearing there is not this project's code.
 
-## Quick Start
+## Where to look instead
 
-```javascript
-const { generateMLDSAKeyPair, createHybridScript } = require('pq-bsv');
+* [ml-dsa-js](https://github.com/codenlighten/ml-dsa-js): ML-DSA and ECDSA signing in JavaScript, built on the
+  `@noble` libraries (`@noble/post-quantum` reports no independent audit).
+* [pq-signatures-demo](https://github.com/codenlighten/pq-signatures-demo): a hybrid Ed25519 + ML-DSA-65 signing demo
+  in Rust, checked against NIST test vectors. A demonstration, not an audited library.
 
-// Generate a post-quantum key pair
-const pqKeys = await generateMLDSAKeyPair();
+## What remains
 
-// Create a hybrid ECDSA + PQ script
-const hybridScript = createHybridScript(ecdsaPubKey, pqKeys.publicKey);
-```
-
-## Features
-
-### Key Generation
-- ML-DSA (CRYSTALS-Dilithium) key pairs
-- SLH-DSA (SPHINCS+) key pairs
-- Hybrid derivation from single seed
-- Compatible with existing BSV key infrastructure
-
-### Script Templates
-- Hybrid ECDSA/PQ scripts (`OP_IF` branching)
-- Pure PQ scripts (ML-DSA, SLH-DSA)
-- Multi-algorithm multisig
-- Crypto-agile patterns
-
-### Migration Tools
-- Sweep legacy UTXOs to hybrid addresses
-- Key rotation utilities
-- Transaction size estimators for PQ signatures
-
-## Architecture
-
-```
-src/
-├── keys/           # Key generation and derivation
-├── scripts/        # Script template builders
-├── signatures/     # Signature creation and verification
-├── transactions/   # Transaction building utilities
-└── utils/          # Helper functions
-```
-
-## Roadmap
-
-See [docs/roadmap.md](./docs/roadmap.md) for the complete 10-year PQC migration plan for BSV.
-
-**Current Phase**: Phase 0-1 (Foundation & Script-level crypto agility)
-
-## Security Considerations
-
-- This is experimental software for research and testing
-- PQ algorithms have larger signature sizes (2-4KB vs 64-72 bytes for ECDSA)
-- Hybrid approaches provide defense-in-depth during transition
-- Always test on testnet/regtest first
-
-## Standards & References
-
-- [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) - ML-DSA
-- [NIST FIPS 205](https://csrc.nist.gov/pubs/fips/205/final) - SLH-DSA
-- [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) - ML-KEM
-
-## Contributing
-
-Contributions welcome! This project is part of the BSV PQC Working Group initiative.
-
-## License
-
-[MIT](LICENSE)
-
-## Disclaimer
-
-This software is provided for research and development purposes. Post-quantum cryptography is an evolving field. Always conduct thorough security audits before production use.
+[docs/roadmap.md](docs/roadmap.md) holds early design notes on a post-quantum migration. Nothing in it is implemented
+here.
